@@ -1,0 +1,1805 @@
+{
+  "info": {
+    "name": "Expense Tracker | Film in order",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Use a private workspace and No Environment. Start at 01 every take. Use Test Results when filming token responses. Requests 29 and 30 remove only the disposable B account and check the result."
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:3000",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "01   Accounts and authentication",
+      "item": [
+        {
+          "name": "01  Register Ahmed • A1  [201]",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users"
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "01  Register Ahmed • A1  [201]",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"Ahmed\",\n  \"email\": \"{{mailA}}\",\n  \"password\": \"DemoOld1!\",\n  \"monthlyBudget\": 10000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const cv = pm.collectionVariables;",
+                  "const run = pm.variables.replaceIn('{{$guid}}');",
+                  "['a1', 'a2', 'a3', 'b1', 'uidA', 'uidB', 'grocery', 'bill'].forEach(k => cv.unset(k));",
+                  "cv.set('mailA', 'ahmed.' + run + '@example.com');",
+                  "cv.set('mailB', 'mohamed.' + run + '@example.com');"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const cv = pm.collectionVariables;",
+                  "const data = pm.response.json();",
+                  "function assertDemo(ok, message) { if (!ok) throw new Error(message); }",
+                  "function isSafe(value) {",
+                  "  if (!value || typeof value !== 'object') return true;",
+                  "  return Object.keys(value).every(key => key !== 'password' && key !== 'tokens' && isSafe(value[key]));",
+                  "}",
+                  "pm.test('No password or stored tokens array in JSON', function () {",
+                  "  assertDemo(isSafe(data), 'Private field exposed');",
+                  "});",
+                  "pm.test('01  Register Ahmed • A1  [201]', function () {",
+                  "  assertDemo(pm.response.code === 201, 'Unexpected status ' + pm.response.code);",
+                  "  assertDemo(isSafe(data), 'Private field exposed');",
+                  "  assertDemo(typeof data.token === 'string' && data.token.split('.').length === 3 && data.user && data.user._id && data.user.email === cv.get('mailA') && data.user.age === 18, 'Unexpected response. Check the previous requests and the selected environment.');",
+                  "  cv.set('uidA', data.user._id); cv.set('a1', data.token);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "02  Register Mohamed • B1  [201]",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users"
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "02  Register Mohamed • B1  [201]",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"Mohamed\",\n  \"email\": \"{{mailB}}\",\n  \"password\": \"DemoTest3!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const cv = pm.collectionVariables;",
+                  "const data = pm.response.json();",
+                  "function assertDemo(ok, message) { if (!ok) throw new Error(message); }",
+                  "function isSafe(value) {",
+                  "  if (!value || typeof value !== 'object') return true;",
+                  "  return Object.keys(value).every(key => key !== 'password' && key !== 'tokens' && isSafe(value[key]));",
+                  "}",
+                  "pm.test('No password or stored tokens array in JSON', function () {",
+                  "  assertDemo(isSafe(data), 'Private field exposed');",
+                  "});",
+                  "pm.test('02  Register Mohamed • B1  [201]', function () {",
+                  "  assertDemo(pm.response.code === 201, 'Unexpected status ' + pm.response.code);",
+                  "  assertDemo(isSafe(data), 'Private field exposed');",
+                  "  assertDemo(typeof data.token === 'string' && data.token.split('.').length === 3 && data.user && data.user._id && data.user._id !== cv.get('uidA') && data.user.email === cv.get('mailB') && data.user.monthlyBudget === 0, 'Unexpected response. Check the previous requests and the selected environment.');",
+                  "  cv.set('uidB', data.user._id); cv.set('b1', data.token);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "03  Log in as Ahmed • A2  [200]",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "login"
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "03  Log in as Ahmed • A2  [200]",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{mailA}}\",\n  \"password\": \"DemoOld1!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const cv = pm.collectionVariables;",
+                  "const data = pm.response.json();",
+                  "function assertDemo(ok, message) { if (!ok) throw new Error(message); }",
+                  "function isSafe(value) {",
+                  "  if (!value || typeof value !== 'object') return true;",
+                  "  return Object.keys(value).every(key => key !== 'password' && key !== 'tokens' && isSafe(value[key]));",
+                  "}",
+                  "pm.test('No password or stored tokens array in JSON', function () {",
+                  "  assertDemo(isSafe(data), 'Private field exposed');",
+                  "});",
+                  "pm.test('03  Log in as Ahmed • A2  [200]', function () {",
+                  "  assertDemo(pm.response.code === 200, 'Unexpected status ' + pm.response.code);",
+                  "  assertDemo(isSafe(data), 'Private field exposed');",
+                  "  assertDemo(typeof data.token === 'string' && data.token.split('.').length === 3 && data.user && data.user._id && data.user._id === cv.get('uidA') && data.token !== cv.get('a1'), 'Unexpected response. Check the previous requests and the selected environment.');",
+                  "  cv.set('a2', data.token);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "04  Ahmed sees his profile  [200]",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/profile",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "profile"
+              ]
+            },
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{a2}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "04  Ahmed sees his profile  [200]"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const cv = pm.collectionVariables;",
+                  "const data = pm.response.json();",
+                  "function assertDemo(ok, message) { if (!ok) throw new Error(message); }",
+                  "function isSafe(value) {",
+                  "  if (!value || typeof value !== 'object') return true;",
+                  "  return Object.keys(value).every(key => key !== 'password' && key !== 'tokens' && isSafe(value[key]));",
+                  "}",
+                  "pm.test('No password or stored tokens array in JSON', function () {",
+                  "  assertDemo(isSafe(data), 'Private field exposed');",
+                  "});",
+                  "pm.test('04  Ahmed sees his profile  [200]', function () {",
+                  "  assertDemo(pm.response.code === 200, 'Unexpected status ' + pm.response.code);",
+                  "  assertDemo(isSafe(data), 'Private field exposed');",
+                  "  assertDemo(data._id === cv.get('uidA'), 'Unexpected response. Check the previous requests and the selected environment.');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "05  No token • profile blocked  [401]",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/profile",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "profile"
+              ]
+            },
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "05  No token • profile blocked  [401]"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const cv = pm.collectionVariables;",
+                  "const data = pm.response.json();",
+                  "function assertDemo(ok, message) { if (!ok) throw new Error(message); }",
+                  "function isSafe(value) {",
+                  "  if (!value || typeof value !== 'object') return true;",
+                  "  return Object.keys(value).every(key => key !== 'password' && key !== 'tokens' && isSafe(value[key]));",
+                  "}",
+                  "pm.test('No password or stored tokens array in JSON', function () {",
+                  "  assertDemo(isSafe(data), 'Private field exposed');",
+                  "});",
+                  "pm.test('05  No token • profile blocked  [401]', function () {",
+                  "  assertDemo(pm.response.code === 401, 'Unexpected status ' + pm.response.code);",
+                  "  assertDemo(isSafe(data), 'Private field exposed');",
+                  "  assertDemo(data.error === 'Please authenticate', 'Unexpected response. Check the previous requests and the selected environment.');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "02   Two expenses for Ahmed",
+      "item": [
+        {
+          "name": "06  Ahmed adds groceries  [201]",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/expenses",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "expenses"
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{a2}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "06  Ahmed adds groceries  [201]",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Groceries\",\n  \"amount\": 850,\n  \"category\": \" Food \"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const cv = pm.collectionVariables;",
+                  "const data = pm.response.json();",
+                  "function assertDemo(ok, message) { if (!ok) throw new Error(message); }",
+                  "function isSafe(value) {",
+                  "  if (!value || typeof value !== 'object') return true;",
+                  "  return Object.keys(value).every(key => key !== 'password' && key !== 'tokens' && isSafe(value[key]));",
+                  "}",
+                  "pm.test('No password or stored tokens array in JSON', function () {",
+                  "  assertDemo(isSafe(data), 'Private field exposed');",
+                  "});",
+                  "pm.test('06  Ahmed adds groceries  [201]', function () {",
+                  "  assertDemo(pm.response.code === 201, 'Unexpected status ' + pm.response.code);",
+                  "  assertDemo(isSafe(data), 'Private field exposed');",
+                  "  assertDemo(data.owner === cv.get('uidA') && data._id && data.amount === 850 && data.category === 'food' && data.isPaid === true && data.notes === '', 'Unexpected response. Check the previous requests and the selected environment.');",
+                  "  cv.set('grocery', data._id);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "07  Ahmed adds an unpaid bill  [201]",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/expenses",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "expenses"
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{a2}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "07  Ahmed adds an unpaid bill  [201]",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Electricity bill\",\n  \"amount\": 600,\n  \"category\": \"bills\",\n  \"notes\": \"December\",\n  \"isPaid\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const cv = pm.collectionVariables;",
+                  "const data = pm.response.json();",
+                  "function assertDemo(ok, message) { if (!ok) throw new Error(message); }",
+                  "function isSafe(value) {",
+                  "  if (!value || typeof value !== 'object') return true;",
+                  "  return Object.keys(value).every(key => key !== 'password' && key !== 'tokens' && isSafe(value[key]));",
+                  "}",
+                  "pm.test('No password or stored tokens array in JSON', function () {",
+                  "  assertDemo(isSafe(data), 'Private field exposed');",
+                  "});",
+                  "pm.test('07  Ahmed adds an unpaid bill  [201]', function () {",
+                  "  assertDemo(pm.response.code === 201, 'Unexpected status ' + pm.response.code);",
+                  "  assertDemo(isSafe(data), 'Private field exposed');",
+                  "  assertDemo(data.owner === cv.get('uidA') && data._id && data._id !== cv.get('grocery') && data.amount === 600 && data.isPaid === false, 'Unexpected response. Check the previous requests and the selected environment.');",
+                  "  cv.set('bill', data._id);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "08  Ahmed sees both expenses  [200]",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/expenses",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "expenses"
+              ]
+            },
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{a2}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "08  Ahmed sees both expenses  [200]"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const cv = pm.collectionVariables;",
+                  "const data = pm.response.json();",
+                  "function assertDemo(ok, message) { if (!ok) throw new Error(message); }",
+                  "function isSafe(value) {",
+                  "  if (!value || typeof value !== 'object') return true;",
+                  "  return Object.keys(value).every(key => key !== 'password' && key !== 'tokens' && isSafe(value[key]));",
+                  "}",
+                  "pm.test('No password or stored tokens array in JSON', function () {",
+                  "  assertDemo(isSafe(data), 'Private field exposed');",
+                  "});",
+                  "pm.test('08  Ahmed sees both expenses  [200]', function () {",
+                  "  assertDemo(pm.response.code === 200, 'Unexpected status ' + pm.response.code);",
+                  "  assertDemo(isSafe(data), 'Private field exposed');",
+                  "  assertDemo(Array.isArray(data) && data.length === 2 && data.every(e => e.owner === cv.get('uidA')) && ['bill','grocery'].every(k => data.some(e => e._id === cv.get(k))), 'Unexpected response. Check the previous requests and the selected environment.');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "03   Ownership • one unchanged grocery ID",
+      "item": [
+        {
+          "name": "09  Mohamed sees an empty list  [200]",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/expenses",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "expenses"
+              ]
+            },
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{b1}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "09  Mohamed sees an empty list  [200]"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const cv = pm.collectionVariables;",
+                  "const data = pm.response.json();",
+                  "function assertDemo(ok, message) { if (!ok) throw new Error(message); }",
+                  "function isSafe(value) {",
+                  "  if (!value || typeof value !== 'object') return true;",
+                  "  return Object.keys(value).every(key => key !== 'password' && key !== 'tokens' && isSafe(value[key]));",
+                  "}",
+                  "pm.test('No password or stored tokens array in JSON', function () {",
+                  "  assertDemo(isSafe(data), 'Private field exposed');",
+                  "});",
+                  "pm.test('09  Mohamed sees an empty list  [200]', function () {",
+                  "  assertDemo(pm.response.code === 200, 'Unexpected status ' + pm.response.code);",
+                  "  assertDemo(isSafe(data), 'Private field exposed');",
+                  "  assertDemo(Array.isArray(data) && data.length === 0, 'Unexpected response. Check the previous requests and the selected environment.');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "10  Mohamed cannot read groceries  [404]",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/expenses/{{grocery}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "expenses",
+                "{{grocery}}"
+              ]
+            },
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{b1}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "10  Mohamed cannot read groceries  [404]"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const cv = pm.collectionVariables;",
+                  "const data = pm.response.json();",
+                  "function assertDemo(ok, message) { if (!ok) throw new Error(message); }",
+                  "function isSafe(value) {",
+                  "  if (!value || typeof value !== 'object') return true;",
+                  "  return Object.keys(value).every(key => key !== 'password' && key !== 'tokens' && isSafe(value[key]));",
+                  "}",
+                  "pm.test('No password or stored tokens array in JSON', function () {",
+                  "  assertDemo(isSafe(data), 'Private field exposed');",
+                  "});",
+                  "pm.test('10  Mohamed cannot read groceries  [404]', function () {",
+                  "  assertDemo(pm.response.code === 404, 'Unexpected status ' + pm.response.code);",
+                  "  assertDemo(isSafe(data), 'Private field exposed');",
+                  "  assertDemo(data.error === 'Expense not found', 'Unexpected response. Check the previous requests and the selected environment.');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "11  Mohamed cannot change groceries  [404]",
+          "request": {
+            "method": "PATCH",
+            "url": {
+              "raw": "{{baseUrl}}/expenses/{{grocery}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "expenses",
+                "{{grocery}}"
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{b1}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "11  Mohamed cannot change groceries  [404]",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 9999\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const cv = pm.collectionVariables;",
+                  "const data = pm.response.json();",
+                  "function assertDemo(ok, message) { if (!ok) throw new Error(message); }",
+                  "function isSafe(value) {",
+                  "  if (!value || typeof value !== 'object') return true;",
+                  "  return Object.keys(value).every(key => key !== 'password' && key !== 'tokens' && isSafe(value[key]));",
+                  "}",
+                  "pm.test('No password or stored tokens array in JSON', function () {",
+                  "  assertDemo(isSafe(data), 'Private field exposed');",
+                  "});",
+                  "pm.test('11  Mohamed cannot change groceries  [404]', function () {",
+                  "  assertDemo(pm.response.code === 404, 'Unexpected status ' + pm.response.code);",
+                  "  assertDemo(isSafe(data), 'Private field exposed');",
+                  "  assertDemo(data.error === 'Expense not found', 'Unexpected response. Check the previous requests and the selected environment.');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "12  Mohamed cannot delete groceries  [404]",
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{baseUrl}}/expenses/{{grocery}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "expenses",
+                "{{grocery}}"
+              ]
+            },
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{b1}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "12  Mohamed cannot delete groceries  [404]"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const cv = pm.collectionVariables;",
+                  "const data = pm.response.json();",
+                  "function assertDemo(ok, message) { if (!ok) throw new Error(message); }",
+                  "function isSafe(value) {",
+                  "  if (!value || typeof value !== 'object') return true;",
+                  "  return Object.keys(value).every(key => key !== 'password' && key !== 'tokens' && isSafe(value[key]));",
+                  "}",
+                  "pm.test('No password or stored tokens array in JSON', function () {",
+                  "  assertDemo(isSafe(data), 'Private field exposed');",
+                  "});",
+                  "pm.test('12  Mohamed cannot delete groceries  [404]', function () {",
+                  "  assertDemo(pm.response.code === 404, 'Unexpected status ' + pm.response.code);",
+                  "  assertDemo(isSafe(data), 'Private field exposed');",
+                  "  assertDemo(data.error === 'Expense not found', 'Unexpected response. Check the previous requests and the selected environment.');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "13  Ahmed still sees groceries at 850  [200]",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/expenses/{{grocery}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "expenses",
+                "{{grocery}}"
+              ]
+            },
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{a2}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "13  Ahmed still sees groceries at 850  [200]"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const cv = pm.collectionVariables;",
+                  "const data = pm.response.json();",
+                  "function assertDemo(ok, message) { if (!ok) throw new Error(message); }",
+                  "function isSafe(value) {",
+                  "  if (!value || typeof value !== 'object') return true;",
+                  "  return Object.keys(value).every(key => key !== 'password' && key !== 'tokens' && isSafe(value[key]));",
+                  "}",
+                  "pm.test('No password or stored tokens array in JSON', function () {",
+                  "  assertDemo(isSafe(data), 'Private field exposed');",
+                  "});",
+                  "pm.test('13  Ahmed still sees groceries at 850  [200]', function () {",
+                  "  assertDemo(pm.response.code === 200, 'Unexpected status ' + pm.response.code);",
+                  "  assertDemo(isSafe(data), 'Private field exposed');",
+                  "  assertDemo(data.owner === cv.get('uidA') && data._id === cv.get('grocery') && data.amount === 850, 'Unexpected response. Check the previous requests and the selected environment.');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "04   Owner edits and validation",
+      "item": [
+        {
+          "name": "14  Zero amount rejected  [400]",
+          "request": {
+            "method": "PATCH",
+            "url": {
+              "raw": "{{baseUrl}}/expenses/{{grocery}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "expenses",
+                "{{grocery}}"
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{a2}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "14  Zero amount rejected  [400]",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const cv = pm.collectionVariables;",
+                  "const data = pm.response.json();",
+                  "function assertDemo(ok, message) { if (!ok) throw new Error(message); }",
+                  "function isSafe(value) {",
+                  "  if (!value || typeof value !== 'object') return true;",
+                  "  return Object.keys(value).every(key => key !== 'password' && key !== 'tokens' && isSafe(value[key]));",
+                  "}",
+                  "pm.test('No password or stored tokens array in JSON', function () {",
+                  "  assertDemo(isSafe(data), 'Private field exposed');",
+                  "});",
+                  "pm.test('14  Zero amount rejected  [400]', function () {",
+                  "  assertDemo(pm.response.code === 400, 'Unexpected status ' + pm.response.code);",
+                  "  assertDemo(isSafe(data), 'Private field exposed');",
+                  "  assertDemo(Boolean(data.error), 'Unexpected response. Check the previous requests and the selected environment.');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "15  Ahmed changes 850 to 950  [200]",
+          "request": {
+            "method": "PATCH",
+            "url": {
+              "raw": "{{baseUrl}}/expenses/{{grocery}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "expenses",
+                "{{grocery}}"
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{a2}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "15  Ahmed changes 850 to 950  [200]",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 950\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const cv = pm.collectionVariables;",
+                  "const data = pm.response.json();",
+                  "function assertDemo(ok, message) { if (!ok) throw new Error(message); }",
+                  "function isSafe(value) {",
+                  "  if (!value || typeof value !== 'object') return true;",
+                  "  return Object.keys(value).every(key => key !== 'password' && key !== 'tokens' && isSafe(value[key]));",
+                  "}",
+                  "pm.test('No password or stored tokens array in JSON', function () {",
+                  "  assertDemo(isSafe(data), 'Private field exposed');",
+                  "});",
+                  "pm.test('15  Ahmed changes 850 to 950  [200]', function () {",
+                  "  assertDemo(pm.response.code === 200, 'Unexpected status ' + pm.response.code);",
+                  "  assertDemo(isSafe(data), 'Private field exposed');",
+                  "  assertDemo(data.owner === cv.get('uidA') && data._id === cv.get('grocery') && data.amount === 950, 'Unexpected response. Check the previous requests and the selected environment.');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "16  Ahmed deletes his bill  [200]",
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{baseUrl}}/expenses/{{bill}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "expenses",
+                "{{bill}}"
+              ]
+            },
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{a2}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "16  Ahmed deletes his bill  [200]"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const cv = pm.collectionVariables;",
+                  "const data = pm.response.json();",
+                  "function assertDemo(ok, message) { if (!ok) throw new Error(message); }",
+                  "function isSafe(value) {",
+                  "  if (!value || typeof value !== 'object') return true;",
+                  "  return Object.keys(value).every(key => key !== 'password' && key !== 'tokens' && isSafe(value[key]));",
+                  "}",
+                  "pm.test('No password or stored tokens array in JSON', function () {",
+                  "  assertDemo(isSafe(data), 'Private field exposed');",
+                  "});",
+                  "pm.test('16  Ahmed deletes his bill  [200]', function () {",
+                  "  assertDemo(pm.response.code === 200, 'Unexpected status ' + pm.response.code);",
+                  "  assertDemo(isSafe(data), 'Private field exposed');",
+                  "  assertDemo(data.owner === cv.get('uidA') && data._id === cv.get('bill'), 'Unexpected response. Check the previous requests and the selected environment.');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "17  Only groceries remain at 950  [200]",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/expenses",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "expenses"
+              ]
+            },
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{a2}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "17  Only groceries remain at 950  [200]"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const cv = pm.collectionVariables;",
+                  "const data = pm.response.json();",
+                  "function assertDemo(ok, message) { if (!ok) throw new Error(message); }",
+                  "function isSafe(value) {",
+                  "  if (!value || typeof value !== 'object') return true;",
+                  "  return Object.keys(value).every(key => key !== 'password' && key !== 'tokens' && isSafe(value[key]));",
+                  "}",
+                  "pm.test('No password or stored tokens array in JSON', function () {",
+                  "  assertDemo(isSafe(data), 'Private field exposed');",
+                  "});",
+                  "pm.test('17  Only groceries remain at 950  [200]', function () {",
+                  "  assertDemo(pm.response.code === 200, 'Unexpected status ' + pm.response.code);",
+                  "  assertDemo(isSafe(data), 'Private field exposed');",
+                  "  assertDemo(data.length === 1 && data[0]._id === cv.get('grocery') && data[0].amount === 950, 'Unexpected response. Check the previous requests and the selected environment.');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "05   Profile and password",
+      "item": [
+        {
+          "name": "18  Ahmed updates his budget  [200]",
+          "request": {
+            "method": "PATCH",
+            "url": {
+              "raw": "{{baseUrl}}/profile",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "profile"
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{a2}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "18  Ahmed updates his budget  [200]",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"monthlyBudget\": 12000,\n  \"age\": 23\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const cv = pm.collectionVariables;",
+                  "const data = pm.response.json();",
+                  "function assertDemo(ok, message) { if (!ok) throw new Error(message); }",
+                  "function isSafe(value) {",
+                  "  if (!value || typeof value !== 'object') return true;",
+                  "  return Object.keys(value).every(key => key !== 'password' && key !== 'tokens' && isSafe(value[key]));",
+                  "}",
+                  "pm.test('No password or stored tokens array in JSON', function () {",
+                  "  assertDemo(isSafe(data), 'Private field exposed');",
+                  "});",
+                  "pm.test('18  Ahmed updates his budget  [200]', function () {",
+                  "  assertDemo(pm.response.code === 200, 'Unexpected status ' + pm.response.code);",
+                  "  assertDemo(isSafe(data), 'Private field exposed');",
+                  "  assertDemo(data._id === cv.get('uidA') && data.monthlyBudget === 12000 && data.age === 23, 'Unexpected response. Check the previous requests and the selected environment.');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "19  Ahmed changes his password  [200]",
+          "request": {
+            "method": "PATCH",
+            "url": {
+              "raw": "{{baseUrl}}/profile",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "profile"
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{a2}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "19  Ahmed changes his password  [200]",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"password\": \"DemoNew2!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const cv = pm.collectionVariables;",
+                  "const data = pm.response.json();",
+                  "function assertDemo(ok, message) { if (!ok) throw new Error(message); }",
+                  "function isSafe(value) {",
+                  "  if (!value || typeof value !== 'object') return true;",
+                  "  return Object.keys(value).every(key => key !== 'password' && key !== 'tokens' && isSafe(value[key]));",
+                  "}",
+                  "pm.test('No password or stored tokens array in JSON', function () {",
+                  "  assertDemo(isSafe(data), 'Private field exposed');",
+                  "});",
+                  "pm.test('19  Ahmed changes his password  [200]', function () {",
+                  "  assertDemo(pm.response.code === 200, 'Unexpected status ' + pm.response.code);",
+                  "  assertDemo(isSafe(data), 'Private field exposed');",
+                  "  assertDemo(data._id === cv.get('uidA'), 'Unexpected response. Check the previous requests and the selected environment.');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "20  Old password rejected  [400]",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "login"
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "20  Old password rejected  [400]",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{mailA}}\",\n  \"password\": \"DemoOld1!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const cv = pm.collectionVariables;",
+                  "const data = pm.response.json();",
+                  "function assertDemo(ok, message) { if (!ok) throw new Error(message); }",
+                  "function isSafe(value) {",
+                  "  if (!value || typeof value !== 'object') return true;",
+                  "  return Object.keys(value).every(key => key !== 'password' && key !== 'tokens' && isSafe(value[key]));",
+                  "}",
+                  "pm.test('No password or stored tokens array in JSON', function () {",
+                  "  assertDemo(isSafe(data), 'Private field exposed');",
+                  "});",
+                  "pm.test('20  Old password rejected  [400]', function () {",
+                  "  assertDemo(pm.response.code === 400, 'Unexpected status ' + pm.response.code);",
+                  "  assertDemo(isSafe(data), 'Private field exposed');",
+                  "  assertDemo(data.error === 'Unable to login', 'Unexpected response. Check the previous requests and the selected environment.');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "21  New password accepted • A3  [200]",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "login"
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "21  New password accepted • A3  [200]",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{mailA}}\",\n  \"password\": \"DemoNew2!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const cv = pm.collectionVariables;",
+                  "const data = pm.response.json();",
+                  "function assertDemo(ok, message) { if (!ok) throw new Error(message); }",
+                  "function isSafe(value) {",
+                  "  if (!value || typeof value !== 'object') return true;",
+                  "  return Object.keys(value).every(key => key !== 'password' && key !== 'tokens' && isSafe(value[key]));",
+                  "}",
+                  "pm.test('No password or stored tokens array in JSON', function () {",
+                  "  assertDemo(isSafe(data), 'Private field exposed');",
+                  "});",
+                  "pm.test('21  New password accepted • A3  [200]', function () {",
+                  "  assertDemo(pm.response.code === 200, 'Unexpected status ' + pm.response.code);",
+                  "  assertDemo(isSafe(data), 'Private field exposed');",
+                  "  assertDemo(typeof data.token === 'string' && data.token.split('.').length === 3 && data.user && data.user._id && data.user._id === cv.get('uidA') && ![cv.get('a1'), cv.get('a2')].includes(data.token), 'Unexpected response. Check the previous requests and the selected environment.');",
+                  "  cv.set('a3', data.token);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "06   Single logout and logout everywhere",
+      "item": [
+        {
+          "name": "22  Log out A3 only  [200]",
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{baseUrl}}/logout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "logout"
+              ]
+            },
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{a3}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "22  Log out A3 only  [200]"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const cv = pm.collectionVariables;",
+                  "const data = pm.response.json();",
+                  "function assertDemo(ok, message) { if (!ok) throw new Error(message); }",
+                  "function isSafe(value) {",
+                  "  if (!value || typeof value !== 'object') return true;",
+                  "  return Object.keys(value).every(key => key !== 'password' && key !== 'tokens' && isSafe(value[key]));",
+                  "}",
+                  "pm.test('No password or stored tokens array in JSON', function () {",
+                  "  assertDemo(isSafe(data), 'Private field exposed');",
+                  "});",
+                  "pm.test('22  Log out A3 only  [200]', function () {",
+                  "  assertDemo(pm.response.code === 200, 'Unexpected status ' + pm.response.code);",
+                  "  assertDemo(isSafe(data), 'Private field exposed');",
+                  "  assertDemo(Boolean(data.message), 'Unexpected response. Check the previous requests and the selected environment.');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "23  A3 is revoked  [401]",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/profile",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "profile"
+              ]
+            },
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{a3}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "23  A3 is revoked  [401]"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const cv = pm.collectionVariables;",
+                  "const data = pm.response.json();",
+                  "function assertDemo(ok, message) { if (!ok) throw new Error(message); }",
+                  "function isSafe(value) {",
+                  "  if (!value || typeof value !== 'object') return true;",
+                  "  return Object.keys(value).every(key => key !== 'password' && key !== 'tokens' && isSafe(value[key]));",
+                  "}",
+                  "pm.test('No password or stored tokens array in JSON', function () {",
+                  "  assertDemo(isSafe(data), 'Private field exposed');",
+                  "});",
+                  "pm.test('23  A3 is revoked  [401]', function () {",
+                  "  assertDemo(pm.response.code === 401, 'Unexpected status ' + pm.response.code);",
+                  "  assertDemo(isSafe(data), 'Private field exposed');",
+                  "  assertDemo(data.error === 'Please authenticate', 'Unexpected response. Check the previous requests and the selected environment.');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "24  A1 still works  [200]",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/profile",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "profile"
+              ]
+            },
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{a1}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "24  A1 still works  [200]"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const cv = pm.collectionVariables;",
+                  "const data = pm.response.json();",
+                  "function assertDemo(ok, message) { if (!ok) throw new Error(message); }",
+                  "function isSafe(value) {",
+                  "  if (!value || typeof value !== 'object') return true;",
+                  "  return Object.keys(value).every(key => key !== 'password' && key !== 'tokens' && isSafe(value[key]));",
+                  "}",
+                  "pm.test('No password or stored tokens array in JSON', function () {",
+                  "  assertDemo(isSafe(data), 'Private field exposed');",
+                  "});",
+                  "pm.test('24  A1 still works  [200]', function () {",
+                  "  assertDemo(pm.response.code === 200, 'Unexpected status ' + pm.response.code);",
+                  "  assertDemo(isSafe(data), 'Private field exposed');",
+                  "  assertDemo(data._id === cv.get('uidA'), 'Unexpected response. Check the previous requests and the selected environment.');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "25  A2 still works  [200]",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/profile",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "profile"
+              ]
+            },
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{a2}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "25  A2 still works  [200]"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const cv = pm.collectionVariables;",
+                  "const data = pm.response.json();",
+                  "function assertDemo(ok, message) { if (!ok) throw new Error(message); }",
+                  "function isSafe(value) {",
+                  "  if (!value || typeof value !== 'object') return true;",
+                  "  return Object.keys(value).every(key => key !== 'password' && key !== 'tokens' && isSafe(value[key]));",
+                  "}",
+                  "pm.test('No password or stored tokens array in JSON', function () {",
+                  "  assertDemo(isSafe(data), 'Private field exposed');",
+                  "});",
+                  "pm.test('25  A2 still works  [200]', function () {",
+                  "  assertDemo(pm.response.code === 200, 'Unexpected status ' + pm.response.code);",
+                  "  assertDemo(isSafe(data), 'Private field exposed');",
+                  "  assertDemo(data._id === cv.get('uidA'), 'Unexpected response. Check the previous requests and the selected environment.');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "26  Log out all Ahmed sessions  [200]",
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{baseUrl}}/logoutAll",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "logoutAll"
+              ]
+            },
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{a2}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "26  Log out all Ahmed sessions  [200]"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const cv = pm.collectionVariables;",
+                  "const data = pm.response.json();",
+                  "function assertDemo(ok, message) { if (!ok) throw new Error(message); }",
+                  "function isSafe(value) {",
+                  "  if (!value || typeof value !== 'object') return true;",
+                  "  return Object.keys(value).every(key => key !== 'password' && key !== 'tokens' && isSafe(value[key]));",
+                  "}",
+                  "pm.test('No password or stored tokens array in JSON', function () {",
+                  "  assertDemo(isSafe(data), 'Private field exposed');",
+                  "});",
+                  "pm.test('26  Log out all Ahmed sessions  [200]', function () {",
+                  "  assertDemo(pm.response.code === 200, 'Unexpected status ' + pm.response.code);",
+                  "  assertDemo(isSafe(data), 'Private field exposed');",
+                  "  assertDemo(Boolean(data.message), 'Unexpected response. Check the previous requests and the selected environment.');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "27  A1 is revoked  [401]",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/profile",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "profile"
+              ]
+            },
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{a1}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "27  A1 is revoked  [401]"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const cv = pm.collectionVariables;",
+                  "const data = pm.response.json();",
+                  "function assertDemo(ok, message) { if (!ok) throw new Error(message); }",
+                  "function isSafe(value) {",
+                  "  if (!value || typeof value !== 'object') return true;",
+                  "  return Object.keys(value).every(key => key !== 'password' && key !== 'tokens' && isSafe(value[key]));",
+                  "}",
+                  "pm.test('No password or stored tokens array in JSON', function () {",
+                  "  assertDemo(isSafe(data), 'Private field exposed');",
+                  "});",
+                  "pm.test('27  A1 is revoked  [401]', function () {",
+                  "  assertDemo(pm.response.code === 401, 'Unexpected status ' + pm.response.code);",
+                  "  assertDemo(isSafe(data), 'Private field exposed');",
+                  "  assertDemo(data.error === 'Please authenticate', 'Unexpected response. Check the previous requests and the selected environment.');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "28  A2 is revoked  [401]",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/profile",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "profile"
+              ]
+            },
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{a2}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "28  A2 is revoked  [401]"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const cv = pm.collectionVariables;",
+                  "const data = pm.response.json();",
+                  "function assertDemo(ok, message) { if (!ok) throw new Error(message); }",
+                  "function isSafe(value) {",
+                  "  if (!value || typeof value !== 'object') return true;",
+                  "  return Object.keys(value).every(key => key !== 'password' && key !== 'tokens' && isSafe(value[key]));",
+                  "}",
+                  "pm.test('No password or stored tokens array in JSON', function () {",
+                  "  assertDemo(isSafe(data), 'Private field exposed');",
+                  "});",
+                  "pm.test('28  A2 is revoked  [401]', function () {",
+                  "  assertDemo(pm.response.code === 401, 'Unexpected status ' + pm.response.code);",
+                  "  assertDemo(isSafe(data), 'Private field exposed');",
+                  "  assertDemo(data.error === 'Please authenticate', 'Unexpected response. Check the previous requests and the selected environment.');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "07   Optional • delete the demo account B only",
+      "item": [
+        {
+          "name": "29  Delete Mohamed’s demo profile  [200]",
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{baseUrl}}/profile",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "profile"
+              ]
+            },
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{b1}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "29  Delete Mohamed’s demo profile  [200]"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const cv = pm.collectionVariables;",
+                  "if (!/^mohamed\\.[0-9a-f-]+@example\\.com$/i.test(cv.get('mailB')) || !cv.get('uidB') || !cv.get('b1')) {",
+                  "  throw new Error('Missing test account. Start with request 01.');",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const cv = pm.collectionVariables;",
+                  "const data = pm.response.json();",
+                  "function assertDemo(ok, message) { if (!ok) throw new Error(message); }",
+                  "function isSafe(value) {",
+                  "  if (!value || typeof value !== 'object') return true;",
+                  "  return Object.keys(value).every(key => key !== 'password' && key !== 'tokens' && isSafe(value[key]));",
+                  "}",
+                  "pm.test('No password or stored tokens array in JSON', function () {",
+                  "  assertDemo(isSafe(data), 'Private field exposed');",
+                  "});",
+                  "pm.test('29  Delete Mohamed’s demo profile  [200]', function () {",
+                  "  assertDemo(pm.response.code === 200, 'Unexpected status ' + pm.response.code);",
+                  "  assertDemo(isSafe(data), 'Private field exposed');",
+                  "  assertDemo(data._id === cv.get('uidB'), 'Unexpected response. Check the previous requests and the selected environment.');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "30  Deleted profile cannot sign in with B1  [401]",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/profile",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "profile"
+              ]
+            },
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{b1}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "30  Deleted profile cannot sign in with B1  [401]"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const cv = pm.collectionVariables;",
+                  "const data = pm.response.json();",
+                  "function assertDemo(ok, message) { if (!ok) throw new Error(message); }",
+                  "function isSafe(value) {",
+                  "  if (!value || typeof value !== 'object') return true;",
+                  "  return Object.keys(value).every(key => key !== 'password' && key !== 'tokens' && isSafe(value[key]));",
+                  "}",
+                  "pm.test('No password or stored tokens array in JSON', function () {",
+                  "  assertDemo(isSafe(data), 'Private field exposed');",
+                  "});",
+                  "pm.test('30  Deleted profile cannot sign in with B1  [401]', function () {",
+                  "  assertDemo(pm.response.code === 401, 'Unexpected status ' + pm.response.code);",
+                  "  assertDemo(isSafe(data), 'Private field exposed');",
+                  "  assertDemo(data.error === 'Please authenticate', 'Unexpected response. Check the previous requests and the selected environment.');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        }
+      ]
+    }
+  ]
+}
